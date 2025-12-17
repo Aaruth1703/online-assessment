@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Choose Login</title>
+<style>
+body{
+  margin:0;
+  font-family:Segoe UI;
+  background:linear-gradient(135deg,#50d6f4,#2d3fc6);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+.box{
+  background:#6ba9eb;
+  width:700px;
+  padding:40px;
+  display:flex;
+  gap:30px;
+  border-radius:15px;
+}
+.card{
+  flex:1;
+  padding:30px;
+  text-align:center;
+  border-radius:15px;
+  background:#a7c0f2;
+}
+button{
+  margin-top:20px;
+  padding:12px 20px;
+  border:none;
+  border-radius:8px;
+  background:#72a8ff;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+}
+input{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+.error{color:red;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="box">
+
+  <!-- STUDENT -->
+  <div class="card">
+    <h2>Student Login</h2>
+    <p>Take the assessment</p>
+    <button onclick="location.href='login.html'">Continue</button>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="card">
+    <h2>Admin Login</h2>
+    <input id="auser" placeholder="Username">
+    <input id="apass" type="password" placeholder="Password">
+    <div class="error" id="err"></div>
+    <button onclick="adminLogin()">Continue</button>
+  </div>
+
+</div>
+
+<script>
+function adminLogin(){
+  let u=document.getElementById("auser").value;
+  let p=document.getElementById("apass").value;
+  let err=document.getElementById("err");
+
+  if(!u || !p){
+    err.innerText="Field is empty";
+    return;
+  }
+  if(u==="aaruth" && p==="aaruth123#"){
+    window.location="admin_dashboard.php";
+  }else{
+    err.innerText="Invalid details";
+  }
+}
+</script>
+
+</body>
+</html>

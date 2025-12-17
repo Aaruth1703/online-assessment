@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Online HTML Assessment (DB)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <h2>Online Assessment – HTML MCQ</h2>
+
+  <div id="timers">
+    <div>Question: <span id="questionCounter">0/0</span></div>
+    <div>Time (this Q): <span id="currentTimer">00:00</span></div>
+    <div>Total Left: <span id="totalTimer">00:00</span></div>
+  </div>
+
+  <div id="quiz-box">
+    <h3 id="question"></h3>
+    <ul id="options"></ul>
+
+    <div class="btn-group">
+      <button id="prevBtn" onclick="previousQuestion()">Previous</button>
+      <button id="submitBtn" onclick="submitQuiz()">Submit</button>
+      <button id="nextBtn" onclick="nextQuestion()">Next</button>
+    </div>
+
+    <div id="lastTime"></div>
+  </div>
+
+  <div id="result-box" style="display:none;">
+    <h2>Quiz Completed!</h2>
+    <p id="score"></p>
+    <p id="finalTime"></p>
+    <button onclick="showAnswers()">View Answers</button>
+  </div>
+
+  <div id="answers-box" style="display:none;">
+    <h2>Answer Review</h2>
+    <ul id="answersList"></ul>
+  </div>
+</div>
+
+<script>
+let questions = [];
+let currentIndex = 0;
+let userAnswers = [];
+let perQuestionRemaining = [];
+let currentInterval = null;
+
+// LOAD QUESTIONS
+fetch('get_questions.php')
+.then(res => res.json())
+.then(data => {
+  questions = data.questions;
+  userAnswers = new Array(questions.length).fill(null);
+  perQuestionRemaining = questions.map((_, i) => (i + 1) * 60);
+  renderQuestion();
+});
+
+// TIMER HELPERS
+function formatTime(s){
+  let m = Math.floor(s / 60);
+  let sec = s % 60;
+  return `${m}:${sec < 10 ? '0' + sec : sec}`;
+}
+
+function totalRemaining(){
+  return perQuestionRemaining.slice(currentIndex).reduce((a,b)=>a+b,0);
+}
+
+function startTimer(){
+  stopTimer();
+  currentInterval = setInterval(() => {
+    perQuestionRemaining[currentIndex]--;
+    updateTimers();
+
+    if(perQuestionRemaining[currentIndex] <= 0){
+      if(currentIndex < questions.length - 1){
+        currentIndex++;
+        renderQuestion();
+      } else {
+        submitQuiz();
+      }
+    }
+  }, 1000);
+}
+
+function stopTimer(){
+  if(currentInterval){
+    clearInterval(currentInterval);
+    currentInterval = null;
+  }
+}
+
+function updateTimers(){
+  document.getElementById('currentTimer').textContent =
+    formatTime(perQuestionRemaining[currentIndex]);
+  document.getElementById('totalTimer').textContent =
+    formatTime(totalRemaining());
+  document.getElementById('questionCounter').textContent =
+    `${currentIndex + 1}/${questions.length}`;
+}
+
+// RENDER QUESTION (FIXED)
+function renderQuestion(){
+  const q = questions[currentIndex];
+
+  document.getElementById('question').textContent = q.question;
+
+  const ul = document.getElementById('options');
+  ul.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const li = document.createElement('li');
+    li.textContent = opt;
+
+    if(userAnswers[currentIndex] === i){
+      li.classList.add('selected');
+    }
+
+    li.onclick = () => {
+      userAnswers[currentIndex] = i;
+      renderQuestion();
+    };
+
+    ul.appendChild(li);
+  });
+
+  document.getElementById('prevBtn').style.display =
+    currentIndex === 0 ? 'none' : 'inline-block';
+
+  document.getElementById('nextBtn').style.display =
+    currentIndex === questions.length - 1 ? 'none' : 'inline-block';
+
+  document.getElementById('submitBtn').style.display = 'inline-block';
+
+  startTimer();
+}
+
+// NAVIGATION
+function nextQuestion(){
+  if(currentIndex < questions.length - 1){
+    currentIndex++;
+    renderQuestion();
+  }
+}
+function previousQuestion(){
+  if(currentIndex > 0){
+    currentIndex--;
+    renderQuestion();
+  }
+}
+
+// SUBMIT QUIZ
+function submitQuiz(){
+  stopTimer();
+
+  let score = 0;
+  questions.forEach((q, i) => {
+    if(userAnswers[i] === q.correct - 1) score++;
+  });
+
+  document.getElementById('quiz-box').style.display = 'none';
+  document.getElementById('result-box').style.display = 'block';
+
+  document.getElementById('score').textContent =
+    `You scored ${score} / ${questions.length}`;
+
+  document.getElementById('finalTime').textContent =
+    `Total Time Left: ${formatTime(totalRemaining())}`;
+
+  fetch('save_results.php', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      username:'Guest',
+      score:score,
+      time_left:formatTime(totalRemaining()),
+      answers:userAnswers
+    })
+  });
+}
+
+// VIEW ANSWERS (FULLY FIXED)
+function showAnswers(){
+  document.getElementById('result-box').style.display = 'none';
+  document.getElementById('answers-box').style.display = 'block';
+
+  const list = document.getElementById('answersList');
+  list.innerHTML = '';
+
+  questions.forEach((q, i) => {
+    const li = document.createElement('li');
+
+    const correctIndex = q.correct - 1;
+    const yourAnswer =
+      userAnswers[i] !== null ? q.options[userAnswers[i]] : 'Not Answered';
+    const correctAnswer = q.options[correctIndex];
+
+    const qDiv = document.createElement('div');
+    qDiv.textContent = q.question;
+
+    const yDiv = document.createElement('div');
+    yDiv.textContent = 'Your Answer: ' + yourAnswer;
+
+    const cDiv = document.createElement('div');
+    cDiv.textContent = 'Correct Answer: ' + correctAnswer;
+
+    li.appendChild(qDiv);
+    li.appendChild(yDiv);
+    li.appendChild(cDiv);
+
+    list.appendChild(li);
+  });
+}
+</script>
+
+</body>
+</html>

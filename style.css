@@ -1,0 +1,175 @@
+/* ===== PAGE BACKGROUND ===== */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #56ccf2, #2f80ed);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ===== QUIZ CONTAINER ===== */
+.container {
+    width: 60%;
+    background: #fafdff;
+    padding: 28px;
+    border-radius: 22px;
+    box-shadow: 0 18px 38px rgba(47, 128, 237, 0.35);
+}
+
+/* ===== HEADINGS ===== */
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #0b5ed7;
+}
+
+/* ===== TIMERS AREA ===== */
+#timers {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-weight: bold;
+}
+
+#currentTimer,
+#totalTimer {
+    color: #e63946;
+}
+
+#questionCounter {
+    color: #0b3c5d;
+}
+
+/* ===== QUESTION TEXT ===== */
+#question {
+    font-size: 18px;
+    margin-bottom: 14px;
+    font-weight: bold;
+    color: #0a2540;
+}
+
+/* ===== OPTIONS LIST ===== */
+#options {
+    padding: 0;
+    margin: 0;
+}
+
+#options li {
+    list-style: none;
+    padding: 14px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: #e3f2fd;
+    border: 1px solid #b6dcfe;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    color: #0a2540;
+}
+
+#options li:hover {
+    background: #d0ebff;
+}
+
+#options li.selected {
+    background: #b3e5fc;
+    border-left: 6px solid #2196f3;
+    font-weight: 600;
+}
+
+/* ===== BUTTON GROUP ===== */
+.btn-group {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+/* ===== SKY BLUE BUTTONS ===== */
+.container .btn-group button,
+#prevBtn,
+#submitBtn,
+#nextBtn {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+
+    padding: 12px 22px !important;
+    border-radius: 10px !important;
+    border: none !important;
+
+    background: linear-gradient(135deg, #4facfe, #00c6ff) !important;
+    color: #ffffff !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+    box-shadow: 0 6px 16px rgba(0, 174, 255, 0.45) !important;
+}
+
+.container .btn-group button:hover,
+#prevBtn:hover,
+#submitBtn:hover,
+#nextBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0, 174, 255, 0.6) !important;
+}
+
+.container .btn-group button:focus,
+#prevBtn:focus,
+#submitBtn:focus,
+#nextBtn:focus {
+    outline: none !important;
+}
+
+/* ===== DISABLED BUTTON ===== */
+.container .btn-group button:disabled,
+#prevBtn:disabled,
+#submitBtn:disabled,
+#nextBtn:disabled {
+    background: #b0cfe8 !important;
+    color: #4f6f8f !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+/* ===== RESULT + ANSWERS BOX ===== */
+#result-box,
+#answers-box {
+    text-align: center;
+    margin-top: 20px;
+}
+
+#answersList li {
+    list-style: none;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    text-align: left;
+    font-weight: 500;
+}
+
+/* ===== CORRECT / WRONG ===== */
+.correct {
+    background: #d4f7e5;
+    border-left: 6px solid #1aa179;
+}
+
+.wrong {
+    background: #ffe3e3;
+    border-left: 6px solid #e03131;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .container {
+        width: 92%;
+    }
+
+    .btn-group {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
